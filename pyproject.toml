@@ -1,0 +1,111 @@
+[project]
+name = "agentforge"
+version = "0.1.0"
+description = "Agentic AI framework for enterprise, DevOps, and Azure cloud automation powered by Ollama"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+authors = [{ name = "Madhuri Kayerram" }]
+dependencies = [
+    # Core AI
+    "ollama>=0.4.7",
+    "pydantic>=2.11",
+    "pydantic-settings>=2.9",
+    "jinja2>=3.1",
+    "pyyaml>=6.0",
+
+    # CLI & Terminal UI
+    "typer>=0.15",
+    "rich>=14.0",
+    "prompt-toolkit>=3.0",
+
+    # Async & HTTP
+    "anyio>=4.8",
+    "httpx>=0.28",
+
+    # Memory & Storage
+    "aiosqlite>=0.21",
+    "chromadb>=0.6",
+
+    # Logging & Observability
+    "structlog>=25.1",
+    "opentelemetry-api>=1.30",
+
+    # Config
+    "tomli-w>=1.2",
+]
+
+[project.optional-dependencies]
+azure = [
+    "azure-identity>=1.21",
+    "azure-mgmt-resource>=23.3",
+    "azure-mgmt-compute>=34.0",
+    "azure-mgmt-containerservice>=33.0",
+    "azure-mgmt-storage>=22.0",
+    "azure-mgmt-network>=28.0",
+    "azure-mgmt-monitor>=7.0",
+    "azure-devops>=7.1",
+    "msgraph-sdk>=1.16",
+]
+enterprise = [
+    "pymupdf>=1.25",
+    "openpyxl>=3.1",
+    "polars>=1.24",
+    "asyncpg>=0.30",
+    "aiomysql>=0.2",
+    "sqlalchemy[asyncio]>=2.0",
+]
+api = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.34",
+    "sse-starlette>=2.2",
+]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "pytest-mock>=3.14",
+    "respx>=0.22",
+    "ruff>=0.11",
+    "mypy>=1.15",
+    "pre-commit>=4.1",
+    "coverage>=7.6",
+]
+all = ["agentforge[azure,enterprise,api]"]
+
+[project.scripts]
+agentforge = "agentforge.cli:app"
+af = "agentforge.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentforge"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "ANN", "ASYNC", "S", "B", "A", "COM", "C4", "DTZ", "T20", "ICN", "PIE", "PT", "RSE", "RET", "SLF", "SIM", "TID", "TCH", "ARG", "PTH", "ERA", "PL", "TRY", "FLY", "PERF", "RUF"]
+ignore = ["ANN101", "ANN102", "ANN401", "TRY003", "COM812"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["agentforge"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+    "integration: requires running Ollama instance",
+    "azure_live: requires Azure credentials",
+    "slow: long-running tests",
+]

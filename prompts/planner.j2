@@ -1,0 +1,14 @@
+Break down the following task into a numbered list of concrete, actionable steps.
+Each step should be a single tool invocation or a simple decision point.
+
+Task: {{ task }}
+
+Available tools: {{ tool_names | join(', ') }}
+
+Consider:
+- What information do you need to gather first?
+- What order should operations happen in?
+- What can go wrong at each step?
+- Do any steps require user confirmation?
+
+Return ONLY the numbered list of steps.

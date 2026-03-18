@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgentForge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-tertiary: #1a1a2e;
+      --bg-card: #16162a;
+      --bg-hover: #1e1e3a;
+      --bg-input: #12121a;
+      --text-primary: #e8e8f0;
+      --text-secondary: #8888a8;
+      --text-muted: #555570;
+      --accent: #6c5ce7;
+      --accent-light: #a29bfe;
+      --accent-glow: rgba(108, 92, 231, 0.3);
+      --success: #00b894;
+      --warning: #fdcb6e;
+      --danger: #e17055;
+      --info: #74b9ff;
+      --border: #2a2a45;
+      --border-light: #35355a;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font: 'Inter', -apple-system, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ─── Layout ─── */
+    .app {
+      display: grid;
+      grid-template-columns: 260px 1fr 320px;
+      grid-template-rows: 60px 1fr;
+      height: 100vh;
+    }
+
+    /* ─── Header ─── */
+    .header {
+      grid-column: 1 / -1;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 100;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .header-brand .logo {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: white;
+    }
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 12px;
+      background: var(--bg-tertiary);
+      border-radius: 20px;
+      color: var(--text-secondary);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 2s infinite;
+    }
+    .status-dot.offline { background: var(--danger); animation: none; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .theme-toggle {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .theme-toggle:hover { color: var(--accent-light); background: var(--bg-hover); }
+
+    /* ─── Sidebar ─── */
+    .sidebar {
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar-section {
+      padding: 16px;
+    }
+    .sidebar-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 14px;
+    }
+    .nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-item.active { background: var(--accent-glow); color: var(--accent-light); }
+    .nav-item i { font-size: 18px; width: 20px; text-align: center; }
+    .nav-badge {
+      margin-left: auto;
+      font-size: 11px;
+      background: var(--bg-tertiary);
+      padding: 2px 8px;
+      border-radius: 10px;
+      color: var(--text-muted);
+    }
+
+    .model-select {
+      width: 100%;
+      padding: 8px 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+    .model-select:focus { border-color: var(--accent); }
+
+    /* ─── Main Chat ─── */
+    .main {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-primary);
+      overflow: hidden;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .chat-messages::-webkit-scrollbar { width: 6px; }
+    .chat-messages::-webkit-scrollbar-track { background: transparent; }
+    .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    .message {
+      display: flex;
+      gap: 12px;
+      max-width: 85%;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .message.user { align-self: flex-end; flex-direction: row-reverse; }
+    .message-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .message.user .message-avatar {
+      background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+      color: white;
+    }
+    .message.assistant .message-avatar {
+      background: linear-gradient(135deg, #00b894, #55efc4);
+      color: white;
+    }
+    .message-content {
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    .message.user .message-content {
+      background: var(--accent);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+    .message.assistant .message-content {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .message-content h1, .message-content h2, .message-content h3 {
+      margin: 12px 0 6px;
+      font-size: 15px;
+    }
+    .message-content p { margin: 4px 0; }
+    .message-content ul, .message-content ol { padding-left: 20px; margin: 4px 0; }
+    .message-content code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--bg-tertiary);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .message-content pre {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      margin: 8px 0;
+    }
+    .message-content pre code { background: none; padding: 0; }
+    .message-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Tool execution display */
+    .tool-step {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin: 8px 0;
+      font-size: 13px;
+    }
+    .tool-step-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--info);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .tool-step-header .success { color: var(--success); }
+    .tool-step-header .fail { color: var(--danger); }
+    .tool-step-output {
+      margin-top: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      max-height: 100px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .thinking-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .thinking-dots span {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin: 0 2px;
+      animation: bounce 1.4s infinite;
+    }
+    .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-8px); }
+    }
+
+    /* ─── Chat Input ─── */
+    .chat-input-container {
+      padding: 16px 24px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-primary);
+    }
+    .chat-input-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      transition: border-color 0.2s;
+    }
+    .chat-input-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .chat-input-box textarea {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-family: var(--font);
+      font-size: 14px;
+      resize: none;
+      outline: none;
+      max-height: 120px;
+      line-height: 1.5;
+    }
+    .chat-input-box textarea::placeholder { color: var(--text-muted); }
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .send-btn:hover { background: var(--accent-light); transform: scale(1.05); }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    /* ─── Right Panel ─── */
+    .right-panel {
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .panel-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-tab {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    .panel-tab:hover { color: var(--text-secondary); }
+    .panel-tab.active { color: var(--accent-light); border-bottom-color: var(--accent); }
+    .panel-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .panel-content::-webkit-scrollbar { width: 4px; }
+    .panel-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* Tools list */
+    .tool-card {
+      padding: 10px 12px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      transition: all 0.15s;
+    }
+    .tool-card:hover { border-color: var(--accent); }
+    .tool-card-name {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--accent-light);
+    }
+    .tool-card-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .tool-card-meta {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .tool-tag {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: var(--bg-primary);
+      color: var(--text-muted);
+    }
+    .tool-tag.confirm { color: var(--warning); border: 1px solid var(--warning); background: transparent; }
+    .tool-tag.category { color: var(--info); }
+
+    /* Health cards */
+    .health-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+    }
+    .health-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .health-icon.ok { background: rgba(0,184,148,0.15); color: var(--success); }
+    .health-icon.fail { background: rgba(225,112,85,0.15); color: var(--danger); }
+    .health-info h4 { font-size: 13px; font-weight: 500; }
+    .health-info p { font-size: 11px; color: var(--text-muted); }
+
+    /* ─── Welcome screen ─── */
+    .welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      text-align: center;
+      padding: 40px;
+    }
+    .welcome-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      color: white;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 32px var(--accent-glow);
+    }
+    .welcome h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .welcome p {
+      color: var(--text-secondary);
+      max-width: 500px;
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+    .welcome-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 600px;
+      width: 100%;
+    }
+    .welcome-card {
+      padding: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+    .welcome-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .welcome-card i { font-size: 24px; color: var(--accent-light); margin-bottom: 8px; display: block; }
+    .welcome-card h3 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .welcome-card p { font-size: 12px; color: var(--text-muted); margin: 0; }
+
+    /* ─── Category filter ─── */
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .filter-chip {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-chip:hover { border-color: var(--accent); color: var(--text-secondary); }
+    .filter-chip.active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent-light); }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar, .right-panel { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-brand">
+        <div class="logo"><i class="ri-robot-2-fill"></i></div>
+        <span>AgentForge</span>
+      </div>
+      <div class="header-status">
+        <div class="status-badge">
+          <div class="status-dot" id="ollamaStatus"></div>
+          <span id="ollamaStatusText">Connecting...</span>
+        </div>
+        <div class="status-badge" id="modelBadge">
+          <i class="ri-cpu-line"></i>
+          <span id="modelName">-</span>
+        </div>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+          <i class="ri-moon-fill"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Navigation</div>
+        <div class="nav-item active" onclick="showPage('chat')">
+          <i class="ri-chat-3-line"></i> Chat
+        </div>
+        <div class="nav-item" onclick="showPage('tools')">
+          <i class="ri-tools-line"></i> Tools
+          <span class="nav-badge" id="toolCount">0</span>
+        </div>
+        <div class="nav-item" onclick="showPage('models')">
+          <i class="ri-brain-line"></i> Models
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">Quick Profiles</div>
+        <div class="nav-item" onclick="setProfile('builtin')">
+          <i class="ri-terminal-box-line"></i> Basic
+        </div>
+        <div class="nav-item" onclick="setProfile('builtin,devops')">
+          <i class="ri-git-branch-line"></i> DevOps
+        </div>
+        <div class="nav-item" onclick="setProfile('builtin,azure')">
+          <i class="ri-cloud-line"></i> Azure
+        </div>
+        <div class="nav-item" onclick="setProfile('builtin,enterprise')">
+          <i class="ri-building-line"></i> Enterprise
+        </div>
+        <div class="nav-item" onclick="setProfile('builtin,devops,azure,enterprise')">
+          <i class="ri-stack-line"></i> Full Stack
+        </div>
+      </div>
+
+      <div class="sidebar-section" style="margin-top: auto;">
+        <div class="sidebar-title">Model</div>
+        <select class="model-select" id="modelSelect" onchange="changeModel(this.value)">
+          <option>Loading...</option>
+        </select>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="main" id="chatPage">
+      <div class="chat-messages" id="chatMessages">
+        <div class="welcome" id="welcomeScreen">
+          <div class="welcome-icon"><i class="ri-robot-2-fill"></i></div>
+          <h1>AgentForge</h1>
+          <p>AI-powered assistant for DevOps, Azure cloud, and enterprise automation. Ask me to manage containers, deploy infrastructure, or analyze data.</p>
+          <div class="welcome-cards">
+            <div class="welcome-card" onclick="sendQuickMessage('List all running Docker containers')">
+              <i class="ri-ship-line"></i>
+              <h3>Docker</h3>
+              <p>List running containers</p>
+            </div>
+            <div class="welcome-card" onclick="sendQuickMessage('Show git status and recent commits')">
+              <i class="ri-git-commit-line"></i>
+              <h3>Git Status</h3>
+              <p>Check repository state</p>
+            </div>
+            <div class="welcome-card" onclick="sendQuickMessage('What files are in the current directory?')">
+              <i class="ri-folder-open-line"></i>
+              <h3>Files</h3>
+              <p>Browse current directory</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-input-container">
+        <div class="chat-input-box">
+          <textarea id="chatInput" rows="1" placeholder="Ask me anything... (Shift+Enter for new line)"
+                    onkeydown="handleKeyDown(event)" oninput="autoResize(this)"></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+            <i class="ri-send-plane-fill"></i>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Panel -->
+    <aside class="right-panel">
+      <div class="panel-tabs">
+        <div class="panel-tab active" onclick="switchTab('health', this)">Health</div>
+        <div class="panel-tab" onclick="switchTab('steps', this)">Steps</div>
+        <div class="panel-tab" onclick="switchTab('toolbrowser', this)">Tools</div>
+      </div>
+      <div class="panel-content" id="panelContent">
+        <div id="healthPanel">
+          <div class="sidebar-title">System Status</div>
+          <div id="healthCards">Loading...</div>
+        </div>
+        <div id="stepsPanel" style="display:none">
+          <div class="sidebar-title">Execution Steps</div>
+          <div id="stepsList">
+            <p style="color: var(--text-muted); font-size: 13px;">Send a message to see the agent's reasoning steps here.</p>
+          </div>
+        </div>
+        <div id="toolBrowserPanel" style="display:none">
+          <div class="sidebar-title">Available Tools</div>
+          <div class="filter-bar" id="toolFilters"></div>
+          <div id="toolsList"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    let ws = null;
+    let isProcessing = false;
+    let allTools = [];
+    let activeFilter = 'all';
+
+    // ─── Init ───
+    async function init() {
+      await checkHealth();
+      await loadModels();
+      await loadTools();
+      connectWebSocket();
+    }
+
+    // ─── WebSocket ───
+    function connectWebSocket() {
+      const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      ws = new WebSocket(`${protocol}//${location.host}/ws/chat`);
+      ws.onmessage = (e) => {
+        const data = JSON.parse(e.data);
+        handleWSMessage(data);
+      };
+      ws.onclose = () => {
+        setTimeout(connectWebSocket, 3000);
+      };
+    }
+
+    function handleWSMessage(data) {
+      switch(data.type) {
+        case 'thinking':
+          showThinking();
+          break;
+        case 'tool_start':
+          addToolStep(data.name, data.arguments, 'running');
+          break;
+        case 'tool_end':
+          updateToolStep(data.name, data.success, data.output || data.error, data.duration_ms);
+          break;
+        case 'answer':
+          hideThinking();
+          addMessage('assistant', data.content, {
+            iterations: data.iterations,
+            duration_ms: data.duration_ms,
+            model: data.model,
+          });
+          isProcessing = false;
+          document.getElementById('sendBtn').disabled = false;
+          break;
+      }
+    }
+
+    // ─── Chat ───
+    async function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg || isProcessing) return;
+
+      document.getElementById('welcomeScreen')?.remove();
+
+      addMessage('user', msg);
+      input.value = '';
+      autoResize(input);
+
+      isProcessing = true;
+      document.getElementById('sendBtn').disabled = true;
+      document.getElementById('stepsList').innerHTML = '';
+
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ message: msg }));
+      } else {
+        // Fallback to REST API
+        try {
+          showThinking();
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: msg }),
+          });
+          const data = await res.json();
+          hideThinking();
+          addMessage('assistant', data.answer, {
+            iterations: data.total_iterations,
+            duration_ms: data.duration_ms,
+            model: data.model,
+          });
+          showSteps(data.steps);
+        } catch (err) {
+          hideThinking();
+          addMessage('assistant', `Error: ${err.message}`);
+        }
+        isProcessing = false;
+        document.getElementById('sendBtn').disabled = false;
+      }
+    }
+
+    function sendQuickMessage(msg) {
+      document.getElementById('chatInput').value = msg;
+      sendMessage();
+    }
+
+    function addMessage(role, content, meta = {}) {
+      const container = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = `message ${role}`;
+
+      const avatar = role === 'user' ? '<i class="ri-user-3-fill"></i>' : '<i class="ri-robot-2-fill"></i>';
+      const htmlContent = role === 'assistant' ? marked.parse(content) : escapeHtml(content);
+
+      let metaHtml = '';
+      if (meta.iterations) {
+        metaHtml = `<div class="message-meta">${meta.iterations} steps · ${Math.round(meta.duration_ms)}ms · ${meta.model || ''}</div>`;
+      }
+
+      div.innerHTML = `
+        <div class="message-avatar">${avatar}</div>
+        <div>
+          <div class="message-content">${htmlContent}</div>
+          ${metaHtml}
+        </div>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function showThinking() {
+      const container = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.id = 'thinkingIndicator';
+      div.className = 'thinking-indicator';
+      div.innerHTML = `
+        <div class="thinking-dots"><span></span><span></span><span></span></div>
+        <span>Agent is thinking...</span>
+      `;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function hideThinking() {
+      document.getElementById('thinkingIndicator')?.remove();
+    }
+
+    function addToolStep(name, args, status) {
+      const list = document.getElementById('stepsList');
+      const div = document.createElement('div');
+      div.className = 'tool-step';
+      div.id = `step-${name}-${Date.now()}`;
+      div.innerHTML = `
+        <div class="tool-step-header">
+          <i class="ri-loader-4-line" style="animation: spin 1s linear infinite;"></i>
+          <span>${name}</span>
+          <span style="color:var(--text-muted)">(${JSON.stringify(args).substring(0,60)})</span>
+        </div>
+      `;
+      list.appendChild(div);
+
+      // Also show in chat
+      const indicator = document.getElementById('thinkingIndicator');
+      if (indicator) {
+        indicator.querySelector('span:last-child').textContent = `Running ${name}...`;
+      }
+    }
+
+    function updateToolStep(name, success, output, durationMs) {
+      const steps = document.querySelectorAll('.tool-step');
+      const last = steps[steps.length - 1];
+      if (last) {
+        const icon = success ? '<i class="ri-checkbox-circle-fill success"></i>' : '<i class="ri-close-circle-fill fail"></i>';
+        last.querySelector('.tool-step-header').innerHTML = `
+          ${icon}
+          <span>${name}</span>
+          <span style="color:var(--text-muted)">${Math.round(durationMs)}ms</span>
+        `;
+        if (output) {
+          last.innerHTML += `<div class="tool-step-output">${escapeHtml(output.substring(0, 300))}</div>`;
+        }
+      }
+    }
+
+    function showSteps(steps) {
+      const list = document.getElementById('stepsList');
+      list.innerHTML = '';
+      steps.forEach((step, i) => {
+        const div = document.createElement('div');
+        div.className = 'tool-step';
+        let html = `<div class="tool-step-header"><strong>Step ${i + 1}</strong></div>`;
+        if (step.thought) html += `<div style="margin-top:4px;font-size:12px;color:var(--text-secondary)">${escapeHtml(step.thought)}</div>`;
+        if (step.tools) {
+          step.tools.forEach(t => {
+            html += `<div style="margin-top:4px;font-family:var(--mono);font-size:11px;color:var(--info)">${t.name}(${JSON.stringify(t.arguments).substring(0,80)})</div>`;
+          });
+        }
+        if (step.results) {
+          step.results.forEach(r => {
+            const icon = r.success ? '✓' : '✗';
+            html += `<div class="tool-step-output">${icon} ${r.output?.substring(0, 200) || ''}</div>`;
+          });
+        }
+        div.innerHTML = html;
+        list.appendChild(div);
+      });
+    }
+
+    // ─── Health ───
+    async function checkHealth() {
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        const dot = document.getElementById('ollamaStatus');
+        const text = document.getElementById('ollamaStatusText');
+        if (data.ollama.running) {
+          dot.className = 'status-dot';
+          text.textContent = 'Ollama Online';
+        } else {
+          dot.className = 'status-dot offline';
+          text.textContent = 'Ollama Offline';
+        }
+        document.getElementById('modelName').textContent = data.settings.model;
+        renderHealth(data);
+      } catch (e) {
+        document.getElementById('ollamaStatus').className = 'status-dot offline';
+        document.getElementById('ollamaStatusText').textContent = 'Disconnected';
+      }
+    }
+
+    function renderHealth(data) {
+      const container = document.getElementById('healthCards');
+      const checks = [
+        { name: 'Ollama', ok: data.ollama.running, detail: data.ollama.running ? 'Server running' : 'Not running' },
+        { name: 'Model', ok: data.ollama.models?.length > 0, detail: data.ollama.models?.join(', ') || 'No models' },
+        { name: 'Tools', ok: true, detail: `${data.settings.tool_categories.join(', ')}` },
+      ];
+      container.innerHTML = checks.map(c => `
+        <div class="health-card">
+          <div class="health-icon ${c.ok ? 'ok' : 'fail'}">
+            <i class="ri-${c.ok ? 'check-line' : 'close-line'}"></i>
+          </div>
+          <div class="health-info">
+            <h4>${c.name}</h4>
+            <p>${c.detail}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ─── Models ───
+    async function loadModels() {
+      try {
+        const res = await fetch('/api/models');
+        const models = await res.json();
+        const select = document.getElementById('modelSelect');
+        select.innerHTML = models.map(m =>
+          `<option value="${m.name}">${m.name} (${m.parameter_size})</option>`
+        ).join('') || '<option>No models</option>';
+      } catch (e) {}
+    }
+
+    function changeModel(name) {
+      document.getElementById('modelName').textContent = name;
+    }
+
+    // ─── Tools ───
+    async function loadTools() {
+      try {
+        const res = await fetch('/api/tools');
+        allTools = await res.json();
+        document.getElementById('toolCount').textContent = allTools.length;
+        renderToolFilters();
+        renderTools(allTools);
+      } catch (e) {}
+    }
+
+    function renderToolFilters() {
+      const categories = ['all', ...new Set(allTools.map(t => t.category))];
+      const container = document.getElementById('toolFilters');
+      container.innerHTML = categories.map(c =>
+        `<button class="filter-chip ${c === activeFilter ? 'active' : ''}" onclick="filterTools('${c}')">${c}</button>`
+      ).join('');
+    }
+
+    function filterTools(category) {
+      activeFilter = category;
+      const filtered = category === 'all' ? allTools : allTools.filter(t => t.category === category);
+      renderTools(filtered);
+      renderToolFilters();
+    }
+
+    function renderTools(tools) {
+      const container = document.getElementById('toolsList');
+      container.innerHTML = tools.map(t => `
+        <div class="tool-card">
+          <div class="tool-card-name">${t.name}</div>
+          <div class="tool-card-desc">${t.description}</div>
+          <div class="tool-card-meta">
+            <span class="tool-tag category">${t.category}</span>
+            ${t.requires_confirmation ? '<span class="tool-tag confirm">confirm</span>' : ''}
+            <span class="tool-tag">${t.timeout}s</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ─── UI Helpers ───
+    function handleKeyDown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function autoResize(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+    }
+
+    function switchTab(tab, el) {
+      document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('healthPanel').style.display = tab === 'health' ? '' : 'none';
+      document.getElementById('stepsPanel').style.display = tab === 'steps' ? '' : 'none';
+      document.getElementById('toolBrowserPanel').style.display = tab === 'toolbrowser' ? '' : 'none';
+    }
+
+    function showPage(page) {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+    }
+
+    function setProfile(cats) {
+      document.querySelectorAll('.sidebar-section:nth-child(2) .nav-item').forEach(n => n.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function toggleTheme() {
+      // Future: implement light theme
+    }
+
+    // Start
+    init();
+  </script>
+
+  <style>
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  </style>
+</body>
+</html>

@@ -1,0 +1,18 @@
+[ollama]
+host = "http://localhost:11434"
+model = "qwen3:4b"
+temperature = 0.7
+context_length = 8192
+
+[agent]
+max_iterations = 15
+tool_categories = ["builtin"]
+require_confirmation = true
+dry_run = false
+stream = true
+
+[azure]
+default_region = "eastus"
+
+[security]
+sandbox_mode = true
